@@ -1,0 +1,277 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #15803d;
+  --color-primary-dark: #14532d;
+  --color-primary-light: #dcfce7;
+
+  --color-accent: #22c55e;
+  --color-background: #f8faf9;
+  --color-surface: #ffffff;
+
+  --color-text-primary: #17251d;
+  --color-text-secondary: #64748b;
+
+  --color-border: #e2e8e4;
+  --color-danger: #dc2626;
+  --color-warning: #f59e0b;
+  --color-success: #16a34a;
+
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.55;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --shadow-card: 0 2px 12px rgba(20, 83, 45, 0.05);
+  --shadow-elevated: 0 12px 40px rgba(20, 83, 45, 0.10);
+}
+
+:root {
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+  background: var(--color-background);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+button,
+a,
+input,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #bbf7d0;
+  color: #14532d;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5d1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Genie AI Markdown responses */
+
+.genie-markdown p {
+  margin-bottom: 0.75rem;
+}
+
+.genie-markdown p:last-child {
+  margin-bottom: 0;
+}
+
+.genie-markdown h1,
+.genie-markdown h2,
+.genie-markdown h3,
+.genie-markdown h4,
+.genie-markdown h5,
+.genie-markdown h6 {
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.genie-markdown h1 {
+  font-size: 1.25rem;
+}
+
+.genie-markdown h2 {
+  font-size: 1.125rem;
+}
+
+.genie-markdown h3 {
+  font-size: 1rem;
+}
+
+.genie-markdown strong {
+  font-weight: 650;
+}
+
+.genie-markdown ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.genie-markdown ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.genie-markdown li {
+  margin-bottom: 0.375rem;
+}
+
+.genie-markdown li p {
+  margin-bottom: 0.25rem;
+}
+
+.genie-markdown blockquote {
+  border-left: 3px solid var(--color-primary);
+  background: var(--color-background);
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.genie-markdown code {
+  background: #f1f5f9;
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.375rem;
+  font-size: 0.8rem;
+}
+
+.genie-markdown pre {
+  background: #17251d;
+  color: #f8fafc;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  margin: 0.75rem 0;
+  overflow-x: auto;
+}
+
+.genie-markdown pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.genie-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.genie-markdown th,
+.genie-markdown td {
+  border: 1px solid var(--color-border);
+  padding: 0.625rem;
+  text-align: left;
+}
+
+.genie-markdown th {
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}
+
+.genie-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  margin: 1rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .genie-markdown .animate-pulse {
+    animation: none;
+  }
+}
+
+/* Keep long AI responses and tables readable in narrow workspaces. */
+.genie-markdown {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.genie-markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.genie-markdown a {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Font-size adjustments only; the original theme and layout are unchanged. */
+body {
+  font-size: 1.0625rem;
+}
+
+[class~="text-[10px]"], [class~="text-[11px]"] {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.genie-markdown {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.genie-markdown table,
+.genie-markdown code {
+  font-size: 0.9rem;
+}

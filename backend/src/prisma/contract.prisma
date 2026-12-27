@@ -1,0 +1,249 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model Restaurant {
+  id          String  @id
+  name        String
+  city        String
+  cuisine     String
+  description String
+  lat         Float
+  lng         Float
+  rating      Float
+  open_hours  String
+  is_open     Boolean
+  price_band  Int
+
+  dishes      Dish[]
+  carts  Cart[]
+  orders Order[]
+  groupSessions GroupSession[]
+}
+
+model Dish {
+  id            String   @id
+  restaurant_id String
+  name          String
+  veg_type      String
+  jain_friendly Boolean
+  spice_level   Int
+  allergens     String[]
+  price         Int
+  prep_minutes  Int
+  rating        Float
+
+  restaurant Restaurant @relation(fields: [restaurant_id], references: [id])
+
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+  groupCartItems GroupCartItem[]
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  profile      UserProfile?
+  addresses    Address[]
+  cart          Cart?
+orders        Order[]
+confirmations OrderConfirmation[]
+hostedGroups     GroupSession[]
+groupMemberships GroupMember[]
+}
+
+model UserProfile {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @unique
+  diet          String
+  allergens     String[]
+  city          String
+  defaultBudget Int      @default(500)
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Address {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  label       String
+  addressLine String
+  city        String
+  pincode     String
+  lat         Float
+  lng         Float
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now()) @onCreate(now())
+
+  user User @relation(fields: [userId], references: [id])
+  orders Order[]
+  confirmations OrderConfirmation[]
+}
+
+model Cart {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @unique
+  restaurantId String?
+  version      Int      @default(1)
+  createdAt    DateTime @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  user          User @relation(fields: [userId], references: [id])
+  restaurant    Restaurant? @relation(fields: [restaurantId], references: [id])
+  items         CartItem[]
+  confirmations OrderConfirmation[]
+}
+
+model CartItem {
+  id        Int @id @default(autoincrement())
+  cartId    Int
+  dishId    String
+  quantity  Int @default(1)
+
+  cart Cart @relation(fields: [cartId], references: [id])
+  dish Dish @relation(fields: [dishId], references: [id])
+
+  @@unique([cartId, dishId])
+}
+
+model Order {
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  restaurantId    String
+  addressId       Int
+  confirmationId  String   @unique
+  deliveryAddress String
+  deliveryLat     Float
+  deliveryLng     Float
+  subtotal        Int
+  deliveryFee     Int      @default(0)
+  totalAmount     Int
+  status          String   @default("PLACED")
+  estimatedMinutes Int
+  createdAt       DateTime @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+  cancelledAt     DateTime?
+  deliveredAt     DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+  address Address @relation(fields: [addressId], references: [id])
+  confirmation OrderConfirmation @relation(fields: [confirmationId], references: [id])
+
+  items         OrderItem[]
+  statusHistory OrderStatusHistory[]
+  groupSessionId Int? @unique
+
+groupSession GroupSession? @relation(fields: [groupSessionId], references: [id])
+}
+
+model OrderItem {
+  id         Int    @id @default(autoincrement())
+  orderId    Int
+  dishId     String
+  dishName   String
+  quantity   Int
+  unitPrice  Int
+  totalPrice Int
+
+  order Order @relation(fields: [orderId], references: [id])
+  dish  Dish  @relation(fields: [dishId], references: [id])
+  groupMemberId Int?
+
+groupMember GroupMember? @relation(fields: [groupMemberId], references: [id])
+}
+
+model OrderConfirmation {
+  id                    String   @id
+  userId                Int
+  cartId                Int?
+  groupSessionId        Int?
+  addressId             Int
+  cartVersion           Int
+  cartHash              String
+  totalAmount           Int
+  requiresExtraApproval Boolean  @default(false)
+  confirmedAt           DateTime?
+  extraConfirmedAt      DateTime?
+  isUsed                Boolean  @default(false)
+  expiresAt             DateTime
+  createdAt             DateTime @default(now()) @onCreate(now())
+
+  user User @relation(fields: [userId], references: [id])
+  cart Cart? @relation(fields: [cartId], references: [id])
+  groupSession GroupSession? @relation(fields: [groupSessionId], references: [id])
+  address Address @relation(fields: [addressId], references: [id])
+
+  order Order?
+}
+
+model OrderStatusHistory {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  status    String
+  message   String?
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  order Order @relation(fields: [orderId], references: [id])
+}
+
+model GroupSession {
+  id           Int      @id @default(autoincrement())
+  hostId       Int
+  restaurantId String?
+  inviteCode   String   @unique
+  name         String
+  budget       Int
+  status       String   @default("ACTIVE")
+  version      Int      @default(1)
+  expiresAt    DateTime
+  createdAt    DateTime @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  host User @relation(fields: [hostId], references: [id])
+  restaurant Restaurant? @relation(fields: [restaurantId], references: [id])
+
+  members GroupMember[]
+  confirmations OrderConfirmation[]
+order         Order?
+}
+
+model GroupMember {
+  id        Int      @id @default(autoincrement())
+  sessionId Int
+  userId    Int
+  diet      String
+  allergens String[]
+  budget    Int
+  isReady   Boolean  @default(false)
+  joinedAt  DateTime @default(now()) @onCreate(now())
+
+  session GroupSession @relation(fields: [sessionId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+
+  items GroupCartItem[]
+
+  @@unique([sessionId, userId])
+  orderItems OrderItem[]
+}
+
+model GroupCartItem {
+  id        Int      @id @default(autoincrement())
+  memberId  Int
+  dishId    String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  member GroupMember @relation(fields: [memberId], references: [id])
+  dish Dish @relation(fields: [dishId], references: [id])
+
+  @@unique([memberId, dishId])
+}
