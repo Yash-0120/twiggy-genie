@@ -6,6 +6,10 @@ Twiggy Genie turns natural-language requests into restaurant discovery, dietary-
 
 > Hackathon prototype: orders, payments and delivery progress are simulated. The restaurant and dish information comes from the supplied dataset, not a live restaurant network. Allergen filtering relies on dataset labels and is not a guarantee against real-world cross-contact.
 
+## Feature status
+
+Implemented: individual AI-assisted ordering, discovery, cart, checkout, approvals, simulated delivery and tracking. Deferred: smart group ordering and voice ordering. No real payments or fulfillment.
+
 ## Features
 
 - Conversational AI powered by Gemini, with multi-turn memory, streaming text and visible MCP tool activity.
@@ -18,6 +22,8 @@ Twiggy Genie turns natural-language requests into restaurant discovery, dietary-
 - Model fallback and guarded tool execution.
 
 ## Architecture
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the data model, service boundaries and design trade-offs.
 
 ```mermaid
 flowchart TD
@@ -144,12 +150,14 @@ In `mcp-server/.env`, use host `127.0.0.1`, port `5001` and `COMMERCE_API_URL=ht
 
 ### 3. Initialize the database
 
-From `backend/`, use the checked-in Prisma configuration and migration history in `migrations/`. Consult `prisma-8.md` and `prisma.config.ts` for the repository's migration workflow. Apply the existing migrations to the new database before seeding; the exact migration command has not been verified in a fresh clone. Do not reset an existing database.
+From `backend/`, use the checked-in Prisma configuration and migration history in `migrations/`. Consult `prisma-8.md` and `prisma.config.ts` for the repository's migration workflow. The checked-in Prisma 8 guide documents `npx prisma db init` to initialize tables in a fresh database. Use it only on a confirmed empty database; the deployment initialization has not yet been verified on Render. Do not reset an existing database.
 
 After the tables exist:
 
 ```powershell
 cd backend
+npx prisma db init
+# Stop if initialization fails.
 npm run seed
 cd ..
 ```
@@ -201,7 +209,39 @@ foreach ($folder in @("backend", "mcp-server", "frontend")) {
 }
 ```
 
-The backend and MCP server also support `npm start` after building. The frontend supports `npm run preview` for local build preview. These are local demo instructions, not cloud deployment instructions.
+The backend and MCP server also support `npm start` after building. The frontend supports `npm run preview` for local build preview. For cloud deployment, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Test login
+
+A fresh installation does not automatically contain a demo account.
+
+For the public hackathon demo, create the following intentionally shared account using registration (fictional details only), then add a sample delivery address. These credentials are reserved for simulated judging, not a real account.
+
+| Field | Value |
+| --- | --- |
+| Email | demo@example.com |
+| Password | TwiggyDemo@2026 |
+| City | Pune |
+| Diet | Vegetarian (`veg`) |
+| Allergens | peanut, shellfish |
+| Budget | ₹500 |
+
+The deployment guide includes commands to create and verify this account. Until that step succeeds, this login is not active on a new deployment. Judges can also register a fresh account for isolated cart and order history.
+
+## AI usage log
+
+| Stage | AI use |
+| --- | --- |
+| Design and implementation | ChatGPT-assisted planning, TypeScript/React/Express code generation, review and debugging. |
+| Tests and documentation | ChatGPT assisted with PowerShell functional scripts, deterministic safety tests, setup documentation and troubleshooting; developer executed the reported checks. |
+| Runtime | Gemini via the AI SDK; the primary model is configured as `gemini-3.5-flash-lite` with optional `gemini-3.5-flash` fallback. |
+| Reliability | The developer switched the primary model after provider errors, verified real MCP tool calls and reran the functional suite. |
+
+No AI-generated approval substitutes for a customer's explicit checkout approval. Model and tool results remain subject to backend validation.
+
+## Deployment
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Public frontend/API/MCP URLs are pending deployment and must be added to this README once verified. Local test results are not evidence of a successful public deployment.
 
 ## Try it
 

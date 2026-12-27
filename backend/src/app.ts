@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -17,6 +18,13 @@ import { errorHandler } from "./middleware/error.middleware.js";
 
 const app = express();
 
+// Explicit browser-origin allowlist. Requests without an Origin header
+// (MCP, local tools and other authenticated server clients) still work.
+const allowedOrigins = (process.env.CORS_ORIGINS ?? "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 // ==========================================
 // GLOBAL MIDDLEWARE
 // ==========================================
@@ -25,7 +33,7 @@ app.use(helmet());
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: allowedOrigins,
   }),
 );
 
